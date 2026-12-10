@@ -59,6 +59,8 @@ npm run dev                            # API on :5000, web app on :5173
 ```
 Open **http://localhost:5173**. In Compass, refresh to browse the `projecthub` collections (users, teams, tasks, workupdates, submissions…).
 
+**Full step-by-step guide (Windows/macOS, troubleshooting, deployment): [SETUP_GUIDE.md](SETUP_GUIDE.md)**
+
 ### Demo accounts
 Sign in with a username or email. The login page also has one-click demo buttons.
 
