@@ -6,6 +6,7 @@ import { useFetch } from '../lib/useFetch';
 import { useToast } from '../lib/toast';
 import { Spinner, ErrorBox, Markdown, Avatar, StatusLabel, Label, Field, Modal } from '../components/ui';
 import Comments from '../components/Comments';
+import Similarity from '../components/Similarity';
 import { SUB_STATUS, fmtDateTime, timeAgo, fileSize, label, DOMAIN_COLORS } from '../lib/utils';
 
 function GradePanel({ sub, onDone }) {
@@ -105,7 +106,7 @@ export default function SubmissionDetail() {
           </div></div>
           <Comments entityType="submission" entityId={s._id} title="Review discussion" />
         </div>
-        {staff && <div><GradePanel sub={s} onDone={reload} /></div>}
+        {staff && <div><GradePanel sub={s} onDone={reload} /><Similarity submissionId={s._id} /></div>}
       </div>
       {redo && (
         <Modal title="Request a redo" onClose={() => setRedo(false)} footer={<><button className="btn" onClick={() => setRedo(false)}>Cancel</button><button className="btn btn-danger" disabled={!note.trim()} onClick={() => setStatus('redo_requested', note)}>Request redo</button></>}>

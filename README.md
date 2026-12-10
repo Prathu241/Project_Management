@@ -1,6 +1,6 @@
 # ProjectHub
 
-A project-management platform for student programs: teams pick societal problem statements, post daily work updates, run a Kanban board, and submit milestones. Guides review the updates and grade the milestones with rubrics, and admins run the whole program. The UI follows GitHub's design (dark and light themes).
+A project-management platform for student programs: teams pick societal problem statements, post daily work updates, run a Kanban board, and submit milestones. Guides review the updates and grade the milestones with rubrics, and admins run the whole program. The UI is **neo-brutalist**: thick ink borders, hard offset shadows and loud flat colour, in light and dark themes.
 
 **Stack:** MongoDB · Express 5 · React 18 (Vite) · Node.js · Socket.IO (real-time)
 
@@ -19,7 +19,7 @@ A project-management platform for student programs: teams pick societal problem 
 ## Features
 
 - **Dashboards for each role.** Streaks, team health, assigned tasks, upcoming deadlines and meetings, activity, and charts.
-- **Team workspace, laid out like a GitHub repo.** Tabs for README, Board, Work updates, Submissions, Meetings, Members, Discussion, Activity and Settings.
+- **Team workspace, laid out like a GitHub repo.** Tabs for README, Board, Work updates, Submissions, Meetings, Members, Chat, Discussion, Activity and Settings.
 - **Kanban board.** Drag and drop across Backlog → Todo → In Progress → Review → Done, with priorities, labels, assignees, due dates, comments, and live sync between teammates.
 - **Work updates.** Daily logs with blockers (the guide and lead are notified instantly), hours, mood and links. Guides review them with ratings.
 - **Contribution heatmap and streaks.** GitHub-style yearly graph with current and longest streak.
@@ -33,6 +33,24 @@ A project-management platform for student programs: teams pick societal problem 
 - **Command palette** (`⌘K` / `Ctrl+K` / `/`). Searches teams, people, tasks and problems, and jumps to any page.
 - **Audit log.** Records every action, including the IP address.
 - **Analytics.** Health radar, mentor load, teams by domain, team status, and the users mix.
+
+### The crazy stuff
+
+- **XP, levels and badges.** Every update, finished task, focus session, kudos, streak day and on-time milestone earns XP. Ten levels from Rookie to Legend, and ten badges (On Fire, Unstoppable, Deep Focus, Shipper…) with progress bars.
+- **Hall of fame.** An individual XP leaderboard with a podium, next to the team leaderboard.
+- **Live team chat.** Real-time messages per team, an online-now list, typing indicators, and @mentions that send notifications.
+- **Kudos.** Give teammates a shout-out with an emoji (5 per day, never to yourself). Kudos appear on profiles and the team overview, and they earn XP.
+- **Focus timer (Pomodoro).** A floating 15/25/50/90-minute timer that survives page reloads, can be linked to a task, logs the session, and charts your last 7 days.
+- **360° peer review.** Students rate teammates on technical skill, communication, reliability and teamwork after each milestone. Guides see only anonymous averages and comments.
+- **Burndown chart.** Open vs done tasks against an ideal line for the last 30 days, shown on the team overview.
+- **Calendar.** A month grid of milestone deadlines, meetings and your task due dates.
+- **"Gone quiet" radar.** Guides and admins see students who haven't posted an update for 3+ days.
+- **Similarity check.** Staff can compare a submission's text against every other team's submission for the same milestone (3-word shingles, Jaccard similarity), with the shared phrases and shared links.
+- **Certificates.** Printable certificates of participation or completion for approved and completed teams, each with a verification ID.
+- **Public showcase.** `/showcase` lists approved projects to anyone without a login, and never shows emails. A super admin can turn it off.
+- **Confetti** when you finish a task, submit a milestone, end a focus session or send kudos.
+- **Keyboard shortcuts.** `g d` dashboard, `g b` board, `g u` updates, `g c` calendar, `g h` hall of fame, and more. Press `?` for the full list.
+- Super admins can switch **gamification** and the **showcase** on or off in System settings.
 
 ---
 

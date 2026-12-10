@@ -18,6 +18,10 @@ import SubmissionsTable from '../../components/SubmissionsTable';
 import Comments from '../../components/Comments';
 import { ActivityFeed } from '../../components/Feed';
 import Heatmap from '../../components/Heatmap';
+import Burndown from '../../components/Burndown';
+import { KudosWall } from '../../components/Gamify';
+import { PeerSummary } from '../../components/PeerReview';
+import Chat from './Chat';
 import { TEAM_STATUS, DOMAIN_COLORS, fmtDate, isAdmin } from '../../lib/utils';
 
 function Overview({ team }) {
@@ -32,6 +36,8 @@ function Overview({ team }) {
           <div className="box-body">{team.project?.readme ? <Markdown>{team.project.readme}</Markdown> : <Blank>No README yet. {['lead', 'admin'].includes(team.myRole) && <Link to={`/teams/${team.slug}/settings`}>Add one</Link>}</Blank>}</div>
         </div>
         <div className="box"><div className="box-header"><h4>Team contributions</h4></div><div className="box-body"><Heatmap data={heat} /></div></div>
+        <div className="box"><div className="box-header"><h4>🔥 Burndown (30 days)</h4></div><div className="box-body"><Burndown teamId={team._id} /></div></div>
+        <KudosWall params={{ team: team._id }} title="Team kudos" limit={6} />
       </div>
       <div className="col gap-3">
         <div>
@@ -202,6 +208,7 @@ export default function TeamPage() {
     { key: 'submissions', label: 'Submissions', icon: StackIcon, count: team.counts.submissions },
     { key: 'meetings', label: 'Meetings', icon: CalendarIcon, count: team.counts.upcomingMeetings },
     { key: 'members', label: 'Members', icon: PeopleIcon, count: team.members.length },
+    { key: 'chat', label: 'Chat', icon: CommentDiscussionIcon },
     { key: 'discussion', label: 'Discussion', icon: CommentDiscussionIcon },
     { key: 'activity', label: 'Activity', icon: HistoryIcon },
     ...(['lead', 'admin'].includes(team.myRole) ? [{ key: 'settings', label: 'Settings', icon: GearIcon }] : []),
@@ -218,6 +225,7 @@ export default function TeamPage() {
           <StatusLabel map={TEAM_STATUS} value={team.status} />
         </h2>
         <div className="row wrap">
+          {['approved', 'completed'].includes(team.status) && <Link className="btn btn-sm" to={`/certificate/${team.slug}`}>🎓 Certificate</Link>}
           {team.guide ? <span className="row small muted"><PersonIcon /> Guide <Link to={`/u/${team.guide.username}`}>{team.guide.name}</Link></span> : <span className="Label yellow">No guide yet</span>}
           {isAdmin(user) && <>
             {team.status !== 'approved' && <button className="btn btn-sm btn-primary" onClick={() => setModal({ k: 'status', status: 'approved' })}>Approve</button>}
@@ -241,6 +249,7 @@ export default function TeamPage() {
       {tab === 'submissions' && <TeamSubmissions team={team} />}
       {tab === 'meetings' && <MeetingsList teamId={team._id} autoNew={!!sp.get('new')} />}
       {tab === 'members' && <Members team={team} reload={reload} />}
+      {tab === 'chat' && <Chat team={team} />}
       {tab === 'discussion' && <div className="container-md" style={{ margin: 0 }}><Comments entityType="team" entityId={team._id} title="Team discussion" /></div>}
       {tab === 'activity' && <TeamActivity team={team} />}
       {tab === 'settings' && <Settings team={team} reload={reload} />}
@@ -269,6 +278,7 @@ function TeamSubmissions({ team }) {
     <div>
       <div className="subnav"><span className="muted">Submit milestones from the <Link to="/milestones">Milestones</Link> page (team lead only).</span></div>
       {loading ? <Spinner /> : <SubmissionsTable items={data} showTeam={false} />}
+      {['guide', 'admin'].includes(team.myRole) && <PeerSummary teamId={team._id} />}
     </div>
   );
 }

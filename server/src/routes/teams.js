@@ -265,5 +265,20 @@ r.delete('/:id', admins, async (req, res) => {
   res.json({ ok: true });
 });
 
+// Certificate data (printable on the client)
+r.get('/:id/certificate', async (req, res) => {
+  const { team, role } = await loadTeam(req.user, await resolveId(req.params.id), { populate: POP });
+  if (!['approved', 'completed'].includes(team.status)) throw bad('Certificates are issued to approved or completed teams');
+  const forUser = req.query.user && role === 'admin' ? req.query.user : req.user._id;
+  const person = team.members.find((m) => String(m._id) === String(forUser));
+  res.json({
+    kind: team.status === 'completed' ? 'Completion' : 'Participation',
+    recipients: role === 'admin' || role === 'guide' ? team.members : [person].filter(Boolean),
+    team: { name: team.name, project: team.project?.title, problem: team.problemStatement, batch: team.batch, guide: team.guide?.name },
+    issuedAt: team.updatedAt,
+    certId: `PH-${String(team._id).slice(-6).toUpperCase()}`,
+  });
+});
+
 export { teamRole };
 export default r;

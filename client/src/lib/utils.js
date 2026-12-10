@@ -39,5 +39,6 @@ export const TASK_COLS = [
 ];
 export const MOODS = { great: '🚀', good: '🙂', okay: '😐', stuck: '🧱' };
 export const HEALTH = { healthy: { label: 'Healthy', color: 'var(--success)' }, at_risk: { label: 'At risk', color: 'var(--attention)' }, critical: { label: 'Critical', color: 'var(--danger)' } };
-export const DOMAIN_COLORS = ['#3fb950', '#4493f8', '#ab7df8', '#f78166', '#d29922', '#db61a2', '#39c5cf', '#ff7b72', '#7ee787', '#79c0ff', '#d2a8ff', '#ffa657', '#8d96a0'];
+export const DOMAIN_COLORS = ['#ffe600', '#ff6ac1', '#00e5ff', '#00e676', '#b388ff', '#ff8a00', '#4d6bff', '#ff3d3d', '#c6ff00', '#ffab91', '#80d8ff', '#ea80fc', '#bdbdbd'];
+export const BRUTAL = { yellow: '#ffe600', pink: '#ff6ac1', cyan: '#00e5ff', green: '#00e676', purple: '#b388ff', orange: '#ff8a00', blue: '#4d6bff', red: '#ff3d3d' };
 export const label = (s = '') => s.replace(/_/g, ' ');

@@ -28,6 +28,10 @@ import Audit from './pages/admin/Audit';
 import SystemSettings from './pages/admin/SystemSettings';
 import SystemHealth from './pages/admin/SystemHealth';
 import NotFound from './pages/NotFound';
+import Calendar from './pages/Calendar';
+import HallOfFame from './pages/HallOfFame';
+import Certificate from './pages/Certificate';
+import Showcase from './pages/Showcase';
 
 function Protected({ roles, children }) {
   const { user } = useAuth();
@@ -45,6 +49,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/showcase" element={<Showcase />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
       <Route element={<Protected><Layout /></Protected>}>
         <Route index element={<Dashboard />} />
@@ -63,6 +68,9 @@ export default function App() {
         <Route path="meetings" element={<Meetings />} />
         <Route path="announcements" element={<Announcements />} />
         <Route path="leaderboard" element={<Leaderboard />} />
+        <Route path="hall-of-fame" element={<HallOfFame />} />
+        <Route path="calendar" element={<Calendar />} />
+        <Route path="certificate/:slug" element={<Certificate />} />
         <Route path="analytics" element={<Protected roles={ADMINS}><Analytics /></Protected>} />
         <Route path="u/:handle" element={<Profile />} />
         <Route path="settings" element={<Settings />} />

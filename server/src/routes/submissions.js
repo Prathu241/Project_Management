@@ -8,6 +8,7 @@ import { isAdmin } from '../roles.js';
 import { log } from '../utils/activity.js';
 import { notify } from '../utils/notify.js';
 import { loadTeam, visibleTeamsFilter } from '../utils/access.js';
+import { shingles, jaccard, sharedPhrases } from '../utils/similarity.js';
 
 const r = Router();
 const POP = [
@@ -162,6 +163,23 @@ r.post('/:id/grade', async (req, res) => {
   await log(req, 'submission.graded', `${req.user.name} graded ${m.title} for ${team.name}`, { team, entityType: 'submission', entityId: s._id });
   await notify(team.members, { type: 'submission', title: `${m.title} has been evaluated`, message: m.resultsPublished ? `Score ${s.evaluation.total}/${s.evaluation.maxTotal}` : 'Scores will be visible when results are published', link: `/submissions/${s._id}` });
   res.json(s);
+});
+
+// Similarity check against every other submission of the same milestone
+r.get('/:id/similarity', async (req, res) => {
+  const s = await Submission.findById(req.params.id);
+  if (!s) throw notFound('Submission not found');
+  const { role } = await loadTeam(req.user, s.team);
+  if (!['admin', 'guide'].includes(role)) throw forbidden('Only staff can run similarity checks');
+  const text = (x) => `${x.content || ''} ${x.reflection || ''}`;
+  const mine = shingles(text(s));
+  const others = await Submission.find({ milestone: s.milestone, _id: { $ne: s._id } }).populate('team', 'name slug');
+  const matches = others.map((o) => {
+    const sh = shingles(text(o));
+    return { submission: o._id, team: o.team, score: Math.round(jaccard(mine, sh) * 1000) / 10, shared: sharedPhrases(mine, sh) };
+  }).sort((a, b) => b.score - a.score);
+  const sharedLinks = others.filter((o) => o.links?.some((l) => s.links?.some((m) => m.url && m.url === l.url))).map((o) => o.team?.name);
+  res.json({ words: mine.size, compared: others.length, matches, sharedLinks, verdict: matches[0]?.score >= 40 ? 'high' : matches[0]?.score >= 15 ? 'medium' : 'low' });
 });
 
 export default r;

@@ -6,6 +6,8 @@ import { useFetch } from '../lib/useFetch';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Spinner, Blank, Label, Modal, Field, ChipInput, StatusLabel, Avatar, MarkdownEditor, Markdown } from '../components/ui';
+import { PeerReviewModal } from '../components/PeerReview';
+import { confetti } from '../lib/confetti';
 import { isAdmin, isStudent, fmtDate, daysLeft, toInputDate, SUB_STATUS, fileSize } from '../lib/utils';
 
 function MilestoneForm({ initial, batches, onClose, onSaved }) {
@@ -82,6 +84,7 @@ export function SubmitModal({ milestone, onClose, onDone }) {
     try {
       await api.post(`/submissions/milestone/${milestone._id}`, fd);
       toast(prev ? 'Resubmitted!' : 'Submitted! Your guide has been notified.');
+      confetti();
       onDone();
       onClose();
     } catch (e) { toast(errMsg(e), 'error'); } finally { setBusy(false); }
@@ -131,6 +134,7 @@ export default function Milestones() {
   const { data, loading, reload } = useFetch('/milestones', { params: { batch: batch || undefined }, initial: [] });
   const [edit, setEdit] = useState(null);
   const [submit, setSubmit] = useState(null);
+  const [peer, setPeer] = useState(null);
   useEffect(() => { if (sp.get('new') && admin && batches.length) setEdit({}); }, [sp, admin, batches.length]);
   const publish = async (m) => {
     try { await api.post(`/milestones/${m._id}/publish`, { published: !m.resultsPublished }); toast(m.resultsPublished ? 'Results hidden' : 'Results published — teams notified'); reload(); } catch (e) { toast(errMsg(e), 'error'); }
@@ -182,6 +186,7 @@ export default function Milestones() {
                       {s.evaluation?.total != null && <b>{s.evaluation.total}/{s.evaluation.maxTotal}</b>}
                       <Link className="btn btn-sm" to={`/submissions/${s._id}`}>View v{s.version}</Link>
                       {isLead && ['submitted', 'redo_requested'].includes(s.status) && <button className="btn btn-sm" onClick={() => setSubmit(m)}>Resubmit</button>}
+                      <button className="btn btn-sm btn-blue" onClick={() => setPeer(m)}>360° review</button>
                     </>
                   ) : isLead ? (
                     <button className="btn btn-sm btn-primary" disabled={!open || (d < 0 && !m.allowLate)} onClick={() => setSubmit(m)}><UploadIcon /> Submit</button>
@@ -200,6 +205,7 @@ export default function Milestones() {
         </div>
       )}
       {edit && <MilestoneForm initial={edit} batches={batches} onClose={() => { setEdit(null); setSp({}, { replace: true }); }} onSaved={reload} />}
+      {peer && <PeerReviewModal milestone={peer} onClose={() => setPeer(null)} />}
       {submit && <SubmitModal milestone={submit} onClose={() => setSubmit(null)} onDone={reload} />}
     </div>
   );

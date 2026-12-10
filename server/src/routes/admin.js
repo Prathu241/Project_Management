@@ -12,7 +12,7 @@ r.get('/settings', requireRole('super_admin', 'admin'), async (_req, res) => res
 
 r.put('/settings', requireRole('super_admin'), async (req, res) => {
   const s = await Setting.get();
-  Object.assign(s, pick(req.body, ['siteName', 'allowSelfRegistration', 'selfRegisterRoles', 'maintenanceMode', 'banner', 'updateEditWindowHours']));
+  Object.assign(s, pick(req.body, ['siteName', 'allowSelfRegistration', 'selfRegisterRoles', 'maintenanceMode', 'banner', 'updateEditWindowHours', 'showcaseEnabled', 'gamificationEnabled']));
   s.selfRegisterRoles = (s.selfRegisterRoles || []).filter((x) => ['member', 'team_lead'].includes(x));
   await s.save();
   await log(req, 'settings.updated', `${req.user.name} updated system settings`);

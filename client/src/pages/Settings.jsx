@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Field, ChipInput, Avatar } from '../components/ui';
 
-const COLORS = ['#2f81f7', '#3fb950', '#a371f7', '#f78166', '#d29922', '#db61a2', '#39c5cf', '#ff7b72'];
+const COLORS = ['#ffe600', '#ff6ac1', '#00e5ff', '#00e676', '#b388ff', '#ff8a00', '#4d6bff', '#ff3d3d'];
 
 export default function Settings() {
   const { user, setUser } = useAuth();

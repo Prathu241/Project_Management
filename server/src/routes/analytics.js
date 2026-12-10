@@ -12,6 +12,8 @@ import { requireRole } from '../middleware/auth.js';
 import { isAdmin, isStudent } from '../roles.js';
 import { dayStart, heatmap, streaks, teamHealth } from '../utils/stats.js';
 import { toCSV } from '../utils/csv.js';
+import { loadTeam, visibleTeamsFilter } from '../utils/access.js';
+import { forbidden } from '../middleware/error.js';
 
 const r = Router();
 const admins = requireRole('super_admin', 'admin');
@@ -184,6 +186,62 @@ r.get('/export/attendance.csv', requireRole('super_admin', 'admin', 'guide'), as
   const meetings = await Meeting.find(filter).populate('team', 'name').populate('attendance.user', 'name rollNo').sort({ scheduledAt: 1 });
   const rows = meetings.flatMap((m) => m.attendance.map((a) => [m.team.name, m.title, m.scheduledAt.toISOString().slice(0, 16), a.user?.name, a.user?.rollNo, a.status]));
   res.type('text/csv').attachment('attendance.csv').send(toCSV(['Team', 'Meeting', 'When', 'Student', 'Roll No', 'Status'], rows));
+});
+
+// Burndown: open vs done tasks per day for the last N days
+r.get('/team/:id/burndown', async (req, res) => {
+  const { team } = await loadTeam(req.user, req.params.id);
+  const days = Math.min(Number(req.query.days) || 30, 120);
+  const tasks = await Task.find({ team: team._id }).select('createdAt completedAt status');
+  const start = dayStart(new Date(Date.now() - (days - 1) * DAY));
+  const series = Array.from({ length: days }, (_, i) => {
+    const end = new Date(start.getTime() + (i + 1) * DAY);
+    const created = tasks.filter((t) => t.createdAt < end).length;
+    const done = tasks.filter((t) => t.status === 'done' && t.completedAt && t.completedAt < end).length;
+    return { date: new Date(start.getTime() + i * DAY).toISOString().slice(0, 10), open: created - done, done, total: created };
+  });
+  // ideal line: from first day's open count to zero at the last milestone due date (or end of window)
+  const first = series[0]?.open || 0;
+  series.forEach((p, i) => { p.ideal = Math.max(0, Math.round((first - (first * i) / (days - 1)) * 10) / 10); });
+  res.json(series);
+});
+
+// Inactivity radar: students who went quiet (no update for N days)
+r.get('/inactive', async (req, res) => {
+  if (!['guide', 'admin', 'super_admin'].includes(req.user.role)) throw forbidden();
+  const threshold = Number(req.query.days) || 3;
+  const teams = await Team.find({ ...visibleTeamsFilter(req.user), status: 'approved' }).select('name slug members').populate('members', 'name username avatarColor');
+  const ids = teams.flatMap((t) => t.members.map((m) => m._id));
+  const last = await WorkUpdate.aggregate([{ $match: { user: { $in: ids } } }, { $group: { _id: '$user', last: { $max: '$date' } } }]);
+  const L = Object.fromEntries(last.map((x) => [String(x._id), x.last]));
+  const cutoff = Date.now() - threshold * DAY;
+  const out = [];
+  for (const t of teams) for (const m of t.members) {
+    const l = L[String(m._id)];
+    if (!l || new Date(l).getTime() < cutoff) out.push({ user: m, team: { name: t.name, slug: t.slug }, lastUpdate: l || null, daysSilent: l ? Math.floor((Date.now() - new Date(l).getTime()) / DAY) : null });
+  }
+  out.sort((a, b) => (b.daysSilent ?? 9999) - (a.daysSilent ?? 9999));
+  res.json(out);
+});
+
+// Calendar feed: milestones, meetings and task due dates in a range
+r.get('/calendar', async (req, res) => {
+  const from = req.query.from ? new Date(req.query.from) : new Date(Date.now() - 31 * DAY);
+  const to = req.query.to ? new Date(req.query.to) : new Date(Date.now() + 62 * DAY);
+  const teams = await Team.find(visibleTeamsFilter(req.user)).select('_id batch slug name');
+  const teamIds = teams.map((t) => t._id);
+  const batches = [...new Set(teams.map((t) => String(t.batch)))];
+  const isStaffAdmin = ['admin', 'super_admin'].includes(req.user.role);
+  const [milestones, meetings, tasks] = await Promise.all([
+    Milestone.find({ ...(isStaffAdmin ? {} : { batch: { $in: batches.length ? batches : [req.user.batch].filter(Boolean) } }), dueDate: { $gte: from, $lte: to } }).select('title dueDate'),
+    Meeting.find({ ...(isStaffAdmin ? {} : { team: { $in: teamIds } }), scheduledAt: { $gte: from, $lte: to }, status: { $ne: 'cancelled' } }).select('title scheduledAt team status').populate('team', 'name slug'),
+    Task.find({ ...(isStaffAdmin ? {} : { team: { $in: teamIds } }), ...(['member', 'team_lead'].includes(req.user.role) ? { assignees: req.user._id } : {}), dueDate: { $gte: from, $lte: to }, status: { $ne: 'done' } }).select('number title dueDate team priority').populate('team', 'name slug').limit(300),
+  ]);
+  res.json([
+    ...milestones.map((m) => ({ type: 'milestone', id: m._id, title: m.title, date: m.dueDate, link: '/milestones' })),
+    ...meetings.map((m) => ({ type: 'meeting', id: m._id, title: m.title, date: m.scheduledAt, team: m.team?.name, link: `/teams/${m.team?.slug}/meetings` })),
+    ...tasks.map((t) => ({ type: 'task', id: t._id, title: `#${t.number} ${t.title}`, date: t.dueDate, team: t.team?.name, priority: t.priority, link: `/teams/${t.team?.slug}/board?task=${t._id}` })),
+  ]);
 });
 
 export default r;

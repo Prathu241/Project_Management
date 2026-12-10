@@ -8,6 +8,7 @@ import { useToast } from '../../lib/toast';
 import { getSocket } from '../../lib/socket';
 import { AvatarStack, Avatar, Label, Modal, Field, ChipInput, Spinner, Markdown, MarkdownEditor } from '../../components/ui';
 import Comments from '../../components/Comments';
+import { confetti } from '../../lib/confetti';
 import { TASK_COLS, fmtDate, toInputDate, timeAgo } from '../../lib/utils';
 
 const PRIOS = ['low', 'medium', 'high', 'urgent'];
@@ -112,7 +113,7 @@ export default function Board({ team }) {
     if (task.status === status) return;
     const prev = tasks;
     setData(tasks.map((t) => (t._id === task._id ? { ...t, status } : t)));
-    try { await api.patch(`/tasks/${task._id}`, { status }); } catch (e) { setData(prev); toast(errMsg(e), 'error'); }
+    try { await api.patch(`/tasks/${task._id}`, { status }); if (status === 'done') { confetti({ count: 70 }); toast(`#${task.number} shipped! +15 XP`); } } catch (e) { setData(prev); toast(errMsg(e), 'error'); }
   };
   const upsert = (t) => setData((list) => { const i = list.findIndex((x) => x._id === t._id); if (i < 0) return [t, ...list]; const c = [...list]; c[i] = { ...c[i], ...t }; return c; });
   const close = () => { setOpen(null); const n = new URLSearchParams(sp); n.delete('task'); n.delete('new'); setSp(n, { replace: true }); };

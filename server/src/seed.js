@@ -15,6 +15,10 @@ import Announcement from './models/Announcement.js';
 import Activity from './models/Activity.js';
 import Comment from './models/Comment.js';
 import Setting from './models/Setting.js';
+import Kudos from './models/Kudos.js';
+import FocusSession from './models/FocusSession.js';
+import PeerReview from './models/PeerReview.js';
+import Message from './models/Message.js';
 import { dayStart } from './utils/stats.js';
 
 if (config.isProd && !process.argv.includes('--force')) {
@@ -155,6 +159,62 @@ async function main() {
   await Comment.create([
     { entityType: 'team', entityId: nourish.t._id, team: nourish.t._id, author: U.guide1._id, body: 'Great start everyone. @lead1 please share the field-visit notes here.' },
     { entityType: 'team', entityId: nourish.t._id, team: nourish.t._id, author: U.lead1._id, body: 'Uploaded to the drive. Summary: connectivity is the biggest constraint.' },
+  ]);
+
+  // ---- kudos, focus sessions, peer reviews, chat ----
+  const kudosNotes = ['Fixed the build at midnight before the demo', 'Amazing wireframes, the guide loved them', 'Explained the model so clearly', 'Unblocked me on the API bug', 'Ran the user survey like a pro', 'Clean PR, great tests'];
+  const kd = [];
+  for (const { d, t } of teams) {
+    const ppl = [d.lead, ...d.members];
+    ppl.forEach((p, i) => {
+      const to = ppl[(i + 1) % ppl.length];
+      if (to._id.equals(p._id)) return;
+      kd.push({ from: p._id, to: to._id, team: t._id, emoji: rand(['🙌', '🚀', '🧠', '🛠️', '💡', '🤝', '🔥', '🏆']), message: rand(kudosNotes), createdAt: daysAgo(Math.floor(Math.random() * 20)) });
+    });
+  }
+  kd.push({ from: U.guide1._id, to: U.lead1._id, team: nourish.t._id, emoji: '🏆', message: 'Outstanding leadership during the M2 review', createdAt: daysAgo(3) });
+  kd.push({ from: U.member2._id, to: U.lead1._id, team: nourish.t._id, emoji: '🤝', message: 'Always there to pair-program', createdAt: daysAgo(6) });
+  kd.push({ from: U.member3._id, to: U.lead1._id, team: nourish.t._id, emoji: '💡', message: 'The offline-sync idea was genius', createdAt: daysAgo(9) });
+  await Kudos.insertMany(kd);
+
+  const allTasks = await Task.find({ team: { $in: [nourish.t._id, green.t._id] } }).select('_id team assignees');
+  const fs = [];
+  for (const task of allTasks) {
+    for (const a of task.assignees) {
+      const n = 1 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i += 1) {
+        const when = daysAgo(Math.floor(Math.random() * 30), 9 + Math.floor(Math.random() * 8));
+        const minutes = rand([25, 25, 25, 50]);
+        fs.push({ user: a, team: task.team, task: task._id, minutes, startedAt: new Date(when.getTime() - minutes * 60000), createdAt: when });
+      }
+    }
+  }
+  for (let i = 0; i < 14; i += 1) fs.push({ user: U.lead1._id, team: nourish.t._id, task: null, minutes: 50, note: 'Deep work', startedAt: daysAgo(i, 7), createdAt: daysAgo(i, 8) });
+  await FocusSession.insertMany(fs);
+
+  const pr = [];
+  for (const { d, t } of [nourish, green]) {
+    const ppl = [d.lead, ...d.members];
+    for (const a of ppl) for (const b of ppl) {
+      if (a._id.equals(b._id)) continue;
+      const r = () => 3 + Math.floor(Math.random() * 3);
+      pr.push({ milestone: milestones[0]._id, team: t._id, reviewer: a._id, reviewee: b._id, ratings: { technical: r(), communication: r(), reliability: r(), teamwork: r() }, comment: rand(['Great teammate', 'Could communicate blockers earlier', 'Very reliable', '']) });
+    }
+  }
+  await PeerReview.insertMany(pr);
+
+  const chat = [
+    [U.lead1, 'Morning team! Stand-up in 10 mins 🚀', 0.2],
+    [U.member1, 'On it. Finished the new onboarding screens yesterday', 0.19],
+    [U.member2, 'Sync queue retry logic is done, PR is up', 0.18],
+    [U.member3, 'Model accuracy is now 91% on the validation set 🎯', 0.15],
+    [U.guide1, 'Excellent progress. @lead1 please add the accuracy chart to the M3 report.', 0.1],
+    [U.lead1, 'Will do! Thanks ma\'am', 0.09],
+  ];
+  await Message.insertMany(chat.map(([u, body, dAgo]) => ({ team: nourish.t._id, user: u._id, body, createdAt: new Date(Date.now() - dAgo * 86400000) })));
+  await Message.insertMany([
+    { team: green.t._id, user: U.lead2._id, body: 'ESP32 sensor calibration done ✅', createdAt: daysAgo(1, 9) },
+    { team: green.t._id, user: U.member4._id, body: 'Nice! I will wire up the MQTT bridge today', createdAt: daysAgo(1, 10) },
   ]);
 
   const acts = [];

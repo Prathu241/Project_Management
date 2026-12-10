@@ -38,8 +38,8 @@ export default function Login() {
     <div className="auth-wrap">
       <div className="auth-box">
         <div className="center mb-3">
-          <img src="/logo.svg" width="48" height="48" alt="" />
-          <h1 style={{ fontWeight: 300, marginTop: 16 }}>Sign in to {config.siteName || 'ProjectHub'}</h1>
+          <img src="/logo.svg" width="64" height="64" alt="" style={{ border: '4px solid #000', boxShadow: '5px 5px 0 #000' }} />
+          <h1 style={{ marginTop: 18, fontSize: 34 }}>Sign in to<br /><span className="hero-gradient">{config.siteName || 'ProjectHub'}</span></h1>
         </div>
         {error && <div className="flash error">{error}</div>}
         <form className="auth-card" onSubmit={submit}>
@@ -47,6 +47,7 @@ export default function Login() {
           <div className="field"><label>Password</label><input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
           <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
+        <div className="auth-callout"><Link to="/showcase">🌍 Browse the public project showcase →</Link></div>
         {config.allowSelfRegistration && <div className="auth-callout">New to {config.siteName || 'ProjectHub'}? <Link to="/register">Create an account</Link>.</div>}
         <div className="auth-callout" style={{ textAlign: 'left' }}>
           <div className="small muted">Demo accounts (after running <code>npm run seed</code>)</div>

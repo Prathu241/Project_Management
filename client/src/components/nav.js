@@ -1,9 +1,9 @@
 import {
   HomeIcon, PeopleIcon, ProjectIcon, PulseIcon, MilestoneIcon, CalendarIcon, MegaphoneIcon, TrophyIcon, LightBulbIcon,
-  PersonIcon, StackIcon, GraphIcon, ShieldLockIcon, GearIcon, ServerIcon, ChecklistIcon, InboxIcon, BellIcon, TableIcon,
+  PersonIcon, StackIcon, StarIcon, CalendarIcon as CalIcon, GraphIcon, ShieldLockIcon, GearIcon, ServerIcon, ChecklistIcon, InboxIcon, BellIcon, TableIcon,
 } from '@primer/octicons-react';
 
-export function navFor(user) {
+export function navFor(user, config = {}) {
   const r = user?.role;
   const student = r === 'team_lead' || r === 'member';
   const admin = r === 'admin' || r === 'super_admin';
@@ -13,6 +13,7 @@ export function navFor(user) {
       items: [
         { to: '/', label: 'Dashboard', icon: HomeIcon, end: true },
         { to: '/notifications', label: 'Inbox', icon: InboxIcon },
+        { to: '/calendar', label: 'Calendar', icon: CalIcon },
       ],
     },
   ];
@@ -73,6 +74,7 @@ export function navFor(user) {
     items: [
       { to: '/problems', label: 'Problem statements', icon: LightBulbIcon },
       { to: '/leaderboard', label: 'Leaderboard', icon: TrophyIcon },
+      ...(config.gamificationEnabled === false ? [] : [{ to: '/hall-of-fame', label: 'Hall of fame', icon: StarIcon }]),
       { to: '/announcements', label: 'Announcements', icon: MegaphoneIcon },
     ],
   });

@@ -8,7 +8,7 @@ import { initials, ROLE_COLOR, ROLE_LABEL, HEALTH, label } from '../lib/utils';
 export function Avatar({ user, size = 20, title }) {
   if (!user) return null;
   return (
-    <span className="avatar" title={title || user.name} style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4), background: user.avatarColor || '#6e7681' }}>
+    <span className="avatar" title={title || user.name} style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4), background: user.avatarColor || '#bdbdbd' }}>
       {initials(user.name)}
     </span>
   );

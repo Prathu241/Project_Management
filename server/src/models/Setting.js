@@ -9,6 +9,8 @@ const settingSchema = new mongoose.Schema(
     maintenanceMode: { type: Boolean, default: false },
     banner: { type: String, default: '' },
     updateEditWindowHours: { type: Number, default: 24 },
+    showcaseEnabled: { type: Boolean, default: true },
+    gamificationEnabled: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

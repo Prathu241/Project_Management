@@ -6,6 +6,8 @@ import { useFetch } from '../lib/useFetch';
 import { Spinner, ErrorBox, HealthRing, HealthLabel, Label, Avatar, Blank, StatusLabel } from '../components/ui';
 import { ActivityFeed, Upcoming } from '../components/Feed';
 import Heatmap from '../components/Heatmap';
+import InactivityRadar from '../components/Radar';
+import { XpBar, LevelChip } from '../components/Gamify';
 import { fmtDate, TEAM_STATUS, TASK_COLS, DOMAIN_COLORS, label, timeAgo, ROLE_LABEL } from '../lib/utils';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -39,13 +41,29 @@ export function UpdatesChart({ data, height = 180 }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data} margin={{ left: -20, right: 8, top: 8 }}>
-        <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3fb950" stopOpacity={0.5} /><stop offset="100%" stopColor="#3fb950" stopOpacity={0} /></linearGradient></defs>
+        <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#00e676" stopOpacity={0.9} /><stop offset="100%" stopColor="#00e676" stopOpacity={0.3} /></linearGradient></defs>
         <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} stroke="var(--fg-subtle)" fontSize={11} />
         <YAxis allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} />
         <Tooltip {...tip} />
-        <Area type="monotone" dataKey="updates" stroke="#3fb950" strokeWidth={2} fill="url(#g1)" />
+        <Area type="monotone" dataKey="updates" stroke="#00e676" strokeWidth={3} fill="url(#g1)" />
       </AreaChart>
     </ResponsiveContainer>
+  );
+}
+
+function XpStrip({ user }) {
+  const { config } = useAuth();
+  const { data: g } = useFetch(config.gamificationEnabled === false ? null : `/gamification/user/${user._id}`);
+  if (!g) return null;
+  return (
+    <div className="box mb-3">
+      <div className="box-body row wrap" style={{ gap: 16 }}>
+        <LevelChip level={g.level} title={g.title} />
+        <div className="grow" style={{ minWidth: 220 }}><XpBar g={g} /></div>
+        <span style={{ fontSize: 22 }} title="Badges earned">{g.badges.filter((b) => b.earned).map((b) => b.icon).join(' ') || '—'}</span>
+        <Link to="/hall-of-fame" className="btn btn-sm">Hall of fame →</Link>
+      </div>
+    </div>
   );
 }
 
@@ -53,6 +71,7 @@ function StudentDash({ d, user }) {
   const team = d.team;
   return (
     <>
+      <XpStrip user={user} />
       {!team && (
         <div className="flash info">
           <PeopleIcon />
@@ -68,7 +87,7 @@ function StudentDash({ d, user }) {
         </div>
       )}
       <div className="grid grid-4 mb-3">
-        <Stat icon={FlameIcon} k="Current streak" v={`${d.streak.current} 🔥`} d={`Longest: ${d.streak.longest} days`} color="#f0883e" />
+        <Stat icon={FlameIcon} k="Current streak" v={`${d.streak.current} 🔥`} d={`Longest: ${d.streak.longest} days`}  />
         <Stat icon={PulseIcon} k="Updates this week" v={d.weekUpdates} d="Target: 5 per week" />
         <Stat icon={IssueOpenedIcon} k="My open tasks" v={d.myTasks.length} d={`${d.myTasks.filter((t) => t.dueDate && new Date(t.dueDate) < new Date()).length} overdue`} />
         <Stat icon={ChecklistIcon} k="Team health" v={d.health ? `${d.health.score}/100` : '—'} d={d.health && <HealthLabel health={d.health} />} />
@@ -122,6 +141,7 @@ function StudentDash({ d, user }) {
           </div>
         </div>
         <div className="col gap-3">
+          <InactivityRadar />
           <Upcoming milestones={d.milestones} meetings={d.meetings} />
           <Announcements />
           <div className="box"><div className="box-header"><h4>Team activity</h4></div><div className="box-body"><ActivityFeed items={d.activity} /></div></div>
@@ -196,7 +216,7 @@ function AdminDash({ d }) {
                       <XAxis type="number" allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} />
                       <YAxis type="category" dataKey="domain" width={110} stroke="var(--fg-subtle)" fontSize={11} />
                       <Tooltip {...tip} />
-                      <Bar dataKey="teams" radius={[0, 4, 4, 0]}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar>
+                      <Bar dataKey="teams" stroke="#000" strokeWidth={2}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -209,7 +229,7 @@ function AdminDash({ d }) {
                   <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
                       <Pie data={subs} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
-                        {subs.map((_, i) => <Cell key={i} fill={['#4493f8', '#d29922', '#f85149', '#ab7df8'][i % 4]} />)}
+                        {subs.map((_, i) => <Cell key={i} fill={['#4d6bff', '#ffe600', '#ff3d3d', '#ff6ac1'][i % 4]} />)}
                       </Pie>
                       <Tooltip {...tip} />
                     </PieChart>

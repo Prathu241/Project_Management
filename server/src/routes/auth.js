@@ -70,7 +70,7 @@ r.get('/batches', async (_req, res) => {
 
 r.get('/config', async (_req, res) => {
   const s = await Setting.get();
-  res.json(pick(s.toObject(), ['siteName', 'allowSelfRegistration', 'selfRegisterRoles', 'banner', 'maintenanceMode']));
+  res.json(pick(s.toObject(), ['siteName', 'allowSelfRegistration', 'selfRegisterRoles', 'banner', 'maintenanceMode', 'showcaseEnabled', 'gamificationEnabled']));
 });
 
 export default r;

@@ -9,6 +9,8 @@ import { useToast } from '../lib/toast';
 import { timeAgo, ROLE_LABEL, isAdmin, isStudent } from '../lib/utils';
 import { navFor } from './nav';
 import CommandPalette from './CommandPalette';
+import FocusTimer from './FocusTimer';
+import Shortcuts from './Shortcuts';
 import { Avatar } from './ui';
 
 function useClickAway(ref, cb) {
@@ -132,7 +134,7 @@ export default function Layout() {
       </header>
       <div className="body">
         <aside className={`sidebar ${side ? 'open' : ''}`}>
-          {navFor(user).map((s, i) => (
+          {navFor(user, config).map((s, i) => (
             <div key={i}>
               {s.title && <div className="section">{s.title}</div>}
               {s.items.map((it) => (
@@ -142,11 +144,13 @@ export default function Layout() {
               ))}
             </div>
           ))}
-          <div className="section mt-3 small subtle" style={{ fontWeight: 400 }}>Press <kbd>⌘</kbd> <kbd>K</kbd> for the command palette</div>
+          <div className="section mt-3 small subtle" style={{ fontWeight: 400 }}><kbd>⌘</kbd> <kbd>K</kbd> palette · <kbd>?</kbd> shortcuts</div>
         </aside>
         <main className="main"><Outlet /></main>
       </div>
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
+      <Shortcuts />
+      {isStudent(user) && user.team && <FocusTimer />}
     </div>
   );
 }

@@ -29,6 +29,11 @@ export default function SystemSettings() {
       <div className="box mb-3" style={{ borderColor: f.maintenanceMode ? 'var(--danger-emph)' : undefined }}>
         <div className="box-row"><div className="grow"><b>Maintenance mode</b><div className="small muted">Blocks everyone except super admins.</div></div><label className="check"><input type="checkbox" checked={f.maintenanceMode} onChange={(e) => setF({ ...f, maintenanceMode: e.target.checked })} /> Enabled</label></div>
       </div>
+      <div className="box mb-3">
+        <div className="box-header"><h4>Crazy features</h4></div>
+        <div className="box-row"><div className="grow"><b>Gamification</b><div className="small muted">XP, levels, badges and the Hall of fame.</div></div><label className="check"><input type="checkbox" checked={f.gamificationEnabled !== false} onChange={(e) => setF({ ...f, gamificationEnabled: e.target.checked })} /> Enabled</label></div>
+        <div className="box-row"><div className="grow"><b>Public showcase</b><div className="small muted">Lets anyone browse approved projects at <a href="/showcase" target="_blank" rel="noreferrer">/showcase</a> without signing in (no emails shown).</div></div><label className="check"><input type="checkbox" checked={f.showcaseEnabled !== false} onChange={(e) => setF({ ...f, showcaseEnabled: e.target.checked })} /> Enabled</label></div>
+      </div>
       <button className="btn btn-primary" onClick={save}>Save settings</button>
     </div>
   );

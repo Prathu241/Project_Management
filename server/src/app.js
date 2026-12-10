@@ -26,6 +26,12 @@ import commentRoutes from './routes/comments.js';
 import analyticsRoutes from './routes/analytics.js';
 import adminRoutes from './routes/admin.js';
 import searchRoutes from './routes/search.js';
+import chatRoutes from './routes/chat.js';
+import kudosRoutes from './routes/kudos.js';
+import focusRoutes from './routes/focus.js';
+import peerRoutes from './routes/peer.js';
+import gamificationRoutes from './routes/gamification.js';
+import publicRoutes from './routes/public.js';
 
 let cached = { at: 0, maintenance: false };
 async function maintenance(req, _res, next) {
@@ -47,6 +53,7 @@ export function createApp() {
   app.use('/uploads', express.static(config.uploadDir, { maxAge: '7d', index: false }));
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/public', publicRoutes);
   const secured = express.Router();
   secured.use(auth, maintenance);
   secured.use('/users', userRoutes);
@@ -64,6 +71,11 @@ export function createApp() {
   secured.use('/analytics', analyticsRoutes);
   secured.use('/admin', adminRoutes);
   secured.use('/search', searchRoutes);
+  secured.use('/chat', chatRoutes);
+  secured.use('/kudos', kudosRoutes);
+  secured.use('/focus', focusRoutes);
+  secured.use('/peer-reviews', peerRoutes);
+  secured.use('/gamification', gamificationRoutes);
   app.use('/api', secured);
   app.use('/api', (_req, res) => res.status(404).json({ message: 'API route not found' }));
 
