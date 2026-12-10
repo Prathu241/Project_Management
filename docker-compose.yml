@@ -1,0 +1,23 @@
+# One-command stack: MongoDB + ProjectHub on http://localhost:5000
+# Usage: JWT_SECRET=$(openssl rand -hex 32) docker compose up -d --build
+#        docker compose exec app node src/seed.js --force   (optional demo data)
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"] # lets MongoDB Compass connect to mongodb://localhost:27017
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: [mongo]
+    ports: ["5000:5000"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/projecthub
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (24+ random chars)}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5000}
+      PORT: 5000
+    volumes: [uploads:/app/server/uploads]
+volumes:
+  mongo-data:
+  uploads:
