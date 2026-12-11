@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SearchIcon } from '@primer/octicons-react';
 import { api, errMsg } from '../lib/api';
 import { useToast } from '../lib/toast';
 
@@ -15,7 +16,7 @@ export default function Similarity({ submissionId }) {
   };
   return (
     <div className="box mt-3">
-      <div className="box-header"><h4>🔍 Similarity check</h4><button className="btn btn-sm" disabled={busy} onClick={run}>{busy ? 'Scanning…' : r ? 'Re-run' : 'Run check'}</button></div>
+      <div className="box-header"><h4 className="row"><SearchIcon size={15} /> Similarity check</h4><button className="btn btn-sm" disabled={busy} onClick={run}>{busy ? 'Scanning…' : r ? 'Re-run' : 'Run check'}</button></div>
       <div className="box-body">
         {!r ? <div className="small muted">Compares this submission’s text against every other team’s submission for the same milestone (3-word shingles, Jaccard similarity).</div> : (
           <>

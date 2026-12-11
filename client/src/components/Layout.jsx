@@ -60,7 +60,7 @@ function Notifications() {
         <b>Notifications</b>
         <button className="btn btn-invisible btn-xs" onClick={readAll}>Mark all read</button>
       </div>
-      {!data.items.length && <div className="blankslate small">You're all caught up 🎉</div>}
+      {!data.items.length && <div className="blankslate small">You're all caught up.</div>}
       {data.items.map((n) => (
         <Link key={n._id} to={n.link || '/notifications'} className={`notif ${n.read ? '' : 'unread'}`} onClick={() => open(n)}>
           <span className="dot" style={{ background: n.read ? 'transparent' : 'var(--accent)', marginTop: 7 }} />
@@ -82,6 +82,7 @@ export default function Layout() {
   const loc = useLocation();
   const [palette, setPalette] = useState(false);
   const [side, setSide] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [theme, setTheme] = useState(getTheme());
 
   useEffect(() => {
@@ -93,20 +94,27 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', k);
   }, []);
   useEffect(() => setSide(false), [loc.pathname]);
+  useEffect(() => {
+    if (!side) return undefined;
+    const closeOnEscape = (e) => { if (e.key === 'Escape') setSide(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [side]);
 
   const toggleTheme = () => { const t = theme === 'dark' ? 'light' : 'dark'; applyTheme(t); setTheme(t); };
   const logout = () => { closeSocket(); signOut(); nav('/login'); };
 
   return (
-    <div className="app">
+    <div className={`app ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       {config.banner && <div className="banner">{config.banner}</div>}
       <header className="header">
-        <button className="icon-btn mobile-only" onClick={() => setSide((s) => !s)} aria-label="Menu"><ThreeBarsIcon /></button>
+        <button className="icon-btn mobile-only" onClick={() => setSide((s) => !s)} aria-label="Open navigation" aria-expanded={side} aria-controls="primary-navigation"><ThreeBarsIcon /></button>
+        <button className="icon-btn desktop-only" onClick={() => setSidebarCollapsed((s) => !s)} aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!sidebarCollapsed} aria-controls="primary-navigation"><ThreeBarsIcon /></button>
         <Link to="/" className="brand"><img src="/logo.svg" alt="" /><span className="hide-mobile">{config.siteName || 'ProjectHub'}</span></Link>
         <span className="muted hide-mobile">/</span>
         <span className="crumb hide-mobile">{ROLE_LABEL[user.role]}</span>
         <div className="spacer" />
-        <button className="search-trigger" onClick={() => setPalette(true)}><SearchIcon /> <span>Type <kbd>/</kbd> to search</span> <kbd>⌘K</kbd></button>
+        <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search"><SearchIcon /> <span>Type <kbd>/</kbd> to search</span> <kbd>⌘K</kbd></button>
         {(isAdmin(user) || isStudent(user) || user.role === 'guide') && (
           <Dropdown button={(t) => <button className="icon-btn" style={{ width: 'auto', padding: '0 8px', gap: 4 }} onClick={t} aria-label="Create"><PlusIcon /><TriangleDownIcon size={12} /></button>}>
             {isStudent(user) && <Link className="item" to="/updates?new=1">New work update</Link>}
@@ -133,19 +141,20 @@ export default function Layout() {
         </Dropdown>
       </header>
       <div className="body">
-        <aside className={`sidebar ${side ? 'open' : ''}`}>
+        <aside id="primary-navigation" className={`sidebar ${side ? 'open' : ''}`} aria-label="Primary navigation">
           {navFor(user, config).map((s, i) => (
             <div key={i}>
               {s.title && <div className="section">{s.title}</div>}
               {s.items.map((it) => (
-                <NavLink key={it.to} to={it.to} end={it.end || it.to === '/team'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                  <it.icon /> {it.label}
+                <NavLink key={it.to} to={it.to} end={it.end || it.to === '/team'} title={sidebarCollapsed ? it.label : undefined} aria-label={it.label} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  <it.icon /> <span>{it.label}</span>
                 </NavLink>
               ))}
             </div>
           ))}
           <div className="section mt-3 small subtle" style={{ fontWeight: 400 }}><kbd>⌘</kbd> <kbd>K</kbd> palette · <kbd>?</kbd> shortcuts</div>
         </aside>
+        {side && <button className="sidebar-backdrop" onClick={() => setSide(false)} aria-label="Close navigation" />}
         <main className="main"><Outlet /></main>
       </div>
       {palette && <CommandPalette onClose={() => setPalette(false)} />}

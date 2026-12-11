@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { XIcon } from '@primer/octicons-react';
-import { initials, ROLE_COLOR, ROLE_LABEL, HEALTH, label } from '../lib/utils';
+import { initials, ROLE_COLOR, ROLE_LABEL, HEALTH, AVATAR_COLORS, label } from '../lib/utils';
 
 export function Avatar({ user, size = 20, title }) {
   if (!user) return null;
+  const color = AVATAR_COLORS.includes(user.avatarColor) ? user.avatarColor : null;
   return (
-    <span className="avatar" title={title || user.name} style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4), background: user.avatarColor || '#bdbdbd' }}>
+    <span className="avatar" title={title || user.name} style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4), background: color || 'var(--accent-muted)', color: color ? 'var(--accent-contrast)' : 'var(--accent)' }}>
       {initials(user.name)}
     </span>
   );

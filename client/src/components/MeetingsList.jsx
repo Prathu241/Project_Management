@@ -102,7 +102,7 @@ export default function MeetingsList({ teamId, teams, autoNew }) {
             return (
               <div key={m._id} className="box-row" style={{ alignItems: 'flex-start' }}>
                 <div className="center" style={{ width: 52, flexShrink: 0, border: '1px solid var(--border)', borderRadius: 6, overflow: 'hidden' }}>
-                  <div className="small" style={{ background: 'var(--danger-emph)', color: '#fff', fontWeight: 600 }}>{new Date(m.scheduledAt).toLocaleString(undefined, { month: 'short' })}</div>
+                  <div className="small" style={{ background: 'var(--accent-muted)', color: 'var(--accent)', fontWeight: 600 }}>{new Date(m.scheduledAt).toLocaleString(undefined, { month: 'short' })}</div>
                   <div style={{ fontSize: 20, fontWeight: 600 }}>{new Date(m.scheduledAt).getDate()}</div>
                 </div>
                 <div className="grow">

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeftIcon } from '@primer/octicons-react';
+import { ArrowLeftIcon, DownloadIcon } from '@primer/octicons-react';
 import { useFetch } from '../lib/useFetch';
 import { useAuth } from '../lib/auth';
 import { Spinner, ErrorBox } from '../components/ui';
@@ -16,13 +16,13 @@ export default function Certificate() {
     <div className="container">
       <div className="row between mb-3 no-print">
         <Link to={`/teams/${slug}`} className="row"><ArrowLeftIcon /> Back to {team.name}</Link>
-        <button className="btn btn-primary" onClick={() => window.print()}>🖨 Print / Save as PDF</button>
+        <button className="btn btn-primary" onClick={() => window.print()}><DownloadIcon /> Print / Save as PDF</button>
       </div>
       {data.recipients.map((r) => (
         <div key={r._id} className="cert">
           <div className="row between">
             <span className="meta">{config.siteName || 'ProjectHub'} · {data.team.batch?.name || data.team.batch?.code || ''}</span>
-            <span className="meta" style={{ background: '#000', color: '#ffe600', padding: '2px 8px' }}>{data.certId}</span>
+            <span className="meta" style={{ background: 'var(--accent)', color: 'var(--bg)', padding: '2px 8px' }}>{data.certId}</span>
           </div>
           <div>
             <div className="big">Certificate<br />of {data.kind}</div>
@@ -34,7 +34,7 @@ export default function Certificate() {
             </p>
           </div>
           <div className="row between" style={{ alignItems: 'flex-end' }}>
-            <div><div style={{ borderTop: '4px solid #000', width: 220, paddingTop: 6 }} className="meta">{data.team.guide || 'Project guide'}<br />Guide</div></div>
+            <div><div style={{ borderTop: '2px solid var(--border)', width: 220, paddingTop: 6 }} className="meta">{data.team.guide || 'Project guide'}<br />Guide</div></div>
             <div className="meta" style={{ textAlign: 'right' }}>Issued {fmtDate(data.issuedAt)}<br />Verify ID {data.certId}</div>
           </div>
         </div>

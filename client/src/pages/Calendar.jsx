@@ -29,7 +29,7 @@ export default function Calendar() {
       <div className="page-head">
         <div><h1><CalendarIcon size={24} /> Calendar</h1><div className="sub">Milestone deadlines, meetings and your task due dates in one place.</div></div>
         <div className="row wrap">
-          {['milestone', 'meeting', 'task'].map((t) => <label key={t} className="check small"><input type="checkbox" checked={show[t]} onChange={(e) => setShow({ ...show, [t]: e.target.checked })} /><span className={`ev ${t}`} style={{ border: '2px solid #000', padding: '0 6px', color: '#000', fontWeight: 700 }}>{t}s</span></label>)}
+          {['milestone', 'meeting', 'task'].map((t) => <label key={t} className="check small"><input type="checkbox" checked={show[t]} onChange={(e) => setShow({ ...show, [t]: e.target.checked })} /><span className={`ev ${t}`} style={{ border: '1px solid var(--border)', padding: '0 6px', color: 'var(--fg)', fontWeight: 700 }}>{t}s</span></label>)}
         </div>
       </div>
       <div className="row between mb-3">

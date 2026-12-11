@@ -10,7 +10,7 @@ import { MOODS, fmtDate, timeAgo } from '../lib/utils';
 const EMOJIS = ['👍', '🎉', '🚀', '❤️', '👀', '🔥'];
 
 export function Stars({ value }) {
-  return <span className="row" style={{ gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <StarFillIcon key={i} size={12} fill={i <= value ? '#ff8a00' : 'var(--bg-muted)'} />)}</span>;
+  return <span className="row" style={{ gap: 1 }}>{[1, 2, 3, 4, 5].map((i) => <StarFillIcon key={i} size={12} fill={i <= value ? 'var(--accent)' : 'var(--bg-muted)'} />)}</span>;
 }
 
 export function ReviewModal({ update, onClose, onDone }) {
@@ -34,7 +34,7 @@ export function ReviewModal({ update, onClose, onDone }) {
         </div>
       </Field>
       <Field label="Rating">
-        <div className="row">{[1, 2, 3, 4, 5].map((i) => <button key={i} className="btn btn-invisible btn-sm" onClick={() => setF({ ...f, rating: i })}><StarFillIcon size={20} fill={i <= f.rating ? '#ff8a00' : 'var(--bg-muted)'} /></button>)}</div>
+        <div className="row">{[1, 2, 3, 4, 5].map((i) => <button key={i} className="btn btn-invisible btn-sm" onClick={() => setF({ ...f, rating: i })}><StarFillIcon size={20} fill={i <= f.rating ? 'var(--accent)' : 'var(--bg-muted)'} /></button>)}</div>
       </Field>
       <Field label="Feedback"><textarea value={f.feedback} onChange={(e) => setF({ ...f, feedback: e.target.value })} placeholder="What went well, what to improve…" /></Field>
     </Modal>
@@ -51,7 +51,7 @@ export function UpdateForm({ initial, onClose, onSaved }) {
   const save = async () => {
     try {
       const { data } = isEdit ? await api.patch(`/updates/${initial._id}`, f) : await api.post('/updates', f);
-      toast(isEdit ? 'Update saved' : 'Update posted 🔥');
+      toast(isEdit ? 'Update saved' : 'Update posted');
       onSaved(data);
       onClose();
     } catch (e) { toast(errMsg(e), 'error'); }

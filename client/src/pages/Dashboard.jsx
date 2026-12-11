@@ -14,8 +14,8 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 const tip = { contentStyle: { background: 'var(--bg-overlay)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--fg)' }, cursor: { fill: 'var(--bg-hover)' } };
 
 export const Stat = ({ icon: Icon, k, v, d, color }) => (
-  <div className="stat">
-    <div className="k"><Icon size={14} /> {k}</div>
+  <div className="stat metric-card">
+    <div className="k"><span className="metric-icon"><Icon size={17} /></span>{k}</div>
     <div className="v" style={{ color }}>{v}</div>
     {d && <div className="d">{d}</div>}
   </div>
@@ -41,11 +41,10 @@ export function UpdatesChart({ data, height = 180 }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data} margin={{ left: -20, right: 8, top: 8 }}>
-        <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#00e676" stopOpacity={0.9} /><stop offset="100%" stopColor="#00e676" stopOpacity={0.3} /></linearGradient></defs>
         <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} stroke="var(--fg-subtle)" fontSize={11} />
         <YAxis allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} />
         <Tooltip {...tip} />
-        <Area type="monotone" dataKey="updates" stroke="#00e676" strokeWidth={3} fill="url(#g1)" />
+        <Area type="monotone" dataKey="updates" stroke="var(--accent)" strokeWidth={2} fill="var(--accent)" fillOpacity={0.12} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -56,12 +55,18 @@ function XpStrip({ user }) {
   const { data: g } = useFetch(config.gamificationEnabled === false ? null : `/gamification/user/${user._id}`);
   if (!g) return null;
   return (
-    <div className="box mb-3">
-      <div className="box-body row wrap" style={{ gap: 16 }}>
-        <LevelChip level={g.level} title={g.title} />
-        <div className="grow" style={{ minWidth: 220 }}><XpBar g={g} /></div>
-        <span style={{ fontSize: 22 }} title="Badges earned">{g.badges.filter((b) => b.earned).map((b) => b.icon).join(' ') || '—'}</span>
-        <Link to="/hall-of-fame" className="btn btn-sm">Hall of fame →</Link>
+    <div className="box xp-strip mb-3">
+      <div className="box-body row wrap xp-strip-content">
+        <span className="xp-strip-marker" aria-hidden="true" />
+        <div className="xp-strip-rank">
+          <LevelChip level={g.level} title={g.title} />
+          <span className="small muted">Current rank</span>
+        </div>
+        <div className="grow xp-strip-progress"><XpBar g={g} /></div>
+        <span className="xp-strip-badges small muted" title="Badges earned">
+          {g.badges.filter((b) => b.earned).length} badges earned
+        </span>
+        <Link to="/hall-of-fame" className="btn btn-sm">Hall of fame <span aria-hidden="true">→</span></Link>
       </div>
     </div>
   );
@@ -79,15 +84,28 @@ function StudentDash({ d, user }) {
           <Link to="/team" className="btn btn-sm btn-primary">{user.role === 'team_lead' ? 'Create team' : 'Join team'}</Link>
         </div>
       )}
-      {team && !d.postedToday && (
-        <div className="flash warn">
-          <PulseIcon />
-          <div className="grow">You haven't posted today's work update{d.streak.current ? ` — keep your ${d.streak.current}-day streak alive! 🔥` : '.'}</div>
-          <Link to="/updates?new=1" className="btn btn-sm btn-primary"><PlusIcon /> Post update</Link>
-        </div>
+      {team && (
+        <section className={`daily-update ${d.postedToday ? 'is-posted' : 'is-pending'}`}>
+          <span className="daily-update-icon"><PulseIcon size={18} /></span>
+          <div className="grow">
+            <div className="daily-update-title">Daily work update</div>
+            <div className="small muted">
+              {d.postedToday
+                ? 'Your update is in. Keep your team in sync.'
+                : d.streak.current
+                  ? `Share a quick update to keep your ${d.streak.current}-day streak going.`
+                  : 'Add a short update so your team knows what you are working on.'}
+            </div>
+          </div>
+          <Label color={d.postedToday ? 'green' : 'yellow'}>{d.postedToday ? 'Posted today' : 'Due today'}</Label>
+          <span className="daily-update-streak"><FlameIcon size={15} /> {d.streak.current} day streak</span>
+          <Link to={d.postedToday ? '/updates' : '/updates?new=1'} className={`btn btn-sm ${d.postedToday ? '' : 'btn-primary'}`}>
+            {d.postedToday ? 'View updates' : <><PlusIcon /> Post update</>}
+          </Link>
+        </section>
       )}
       <div className="grid grid-4 mb-3">
-        <Stat icon={FlameIcon} k="Current streak" v={`${d.streak.current} 🔥`} d={`Longest: ${d.streak.longest} days`}  />
+        <Stat icon={FlameIcon} k="Current streak" v={`${d.streak.current} days`} d={`Longest: ${d.streak.longest} days`} />
         <Stat icon={PulseIcon} k="Updates this week" v={d.weekUpdates} d="Target: 5 per week" />
         <Stat icon={IssueOpenedIcon} k="My open tasks" v={d.myTasks.length} d={`${d.myTasks.filter((t) => t.dueDate && new Date(t.dueDate) < new Date()).length} overdue`} />
         <Stat icon={ChecklistIcon} k="Team health" v={d.health ? `${d.health.score}/100` : '—'} d={d.health && <HealthLabel health={d.health} />} />
@@ -95,7 +113,7 @@ function StudentDash({ d, user }) {
       <div className="layout-side">
         <div className="col gap-3">
           {team && (
-            <div className="box">
+            <div className="box dashboard-project">
               <div className="box-header">
                 <h4 className="row"><PeopleIcon /> <Link to="/team">{team.name}</Link> <StatusLabel map={TEAM_STATUS} value={team.status} /></h4>
                 <Link to="/team/board" className="btn btn-sm">Open board</Link>
@@ -109,6 +127,12 @@ function StudentDash({ d, user }) {
                     {team.problemStatement && <span className="row"><LightBulbIcon size={12} /> {team.problemStatement.code}</span>}
                     <span className="row"><PersonIcon size={12} /> Guide: {team.guide ? <Link to={`/u/${team.guide.username}`}>{team.guide.name}</Link> : 'not assigned yet'}</span>
                   </div>
+                  {d.health?.tasks.total > 0 && (
+                    <div className="dashboard-task-progress">
+                      <div className="row between small"><span>Task progress</span><span className="mono">{d.health.tasks.done}/{d.health.tasks.total}</span></div>
+                      <div className="progress"><span style={{ width: `${(d.health.tasks.done / d.health.tasks.total) * 100}%`, background: 'var(--accent)' }} /></div>
+                    </div>
+                  )}
                   {d.health && (
                     <div className="grid grid-4 mt-2" style={{ gap: 8 }}>
                       {Object.entries(d.health.factors).map(([k, v]) => (
@@ -144,7 +168,7 @@ function StudentDash({ d, user }) {
           <InactivityRadar />
           <Upcoming milestones={d.milestones} meetings={d.meetings} />
           <Announcements />
-          <div className="box"><div className="box-header"><h4>Team activity</h4></div><div className="box-body"><ActivityFeed items={d.activity} /></div></div>
+          <div className="box"><div className="box-header"><h4>Recent team activity</h4></div><div className="box-body"><ActivityFeed items={d.activity} /></div></div>
         </div>
       </div>
     </>
@@ -216,7 +240,7 @@ function AdminDash({ d }) {
                       <XAxis type="number" allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} />
                       <YAxis type="category" dataKey="domain" width={110} stroke="var(--fg-subtle)" fontSize={11} />
                       <Tooltip {...tip} />
-                      <Bar dataKey="teams" stroke="#000" strokeWidth={2}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar>
+                      <Bar dataKey="teams" stroke="var(--border)" strokeWidth={2}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -229,7 +253,7 @@ function AdminDash({ d }) {
                   <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
                       <Pie data={subs} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3}>
-                        {subs.map((_, i) => <Cell key={i} fill={['#4d6bff', '#ffe600', '#ff3d3d', '#ff6ac1'][i % 4]} />)}
+                        {subs.map((_, i) => <Cell key={i} fill={['var(--accent)', 'var(--cyan)', 'var(--danger-emph)', 'var(--green)'][i % 4]} />)}
                       </Pie>
                       <Tooltip {...tip} />
                     </PieChart>
@@ -240,7 +264,7 @@ function AdminDash({ d }) {
           </div>
           <div className="box">
             <div className="box-header"><h4 className="row"><AlertIcon /> Teams needing attention</h4><Link to="/analytics" className="small">Analytics</Link></div>
-            {!d.atRisk.length && <Blank>All approved teams are healthy 💚</Blank>}
+            {!d.atRisk.length && <Blank>All approved teams are healthy.</Blank>}
             {d.atRisk.map((t) => (
               <Link key={t._id} to={`/teams/${t.slug}`} className="box-row" style={{ color: 'var(--fg)' }}>
                 <HealthRing health={t.health} size={36} />
@@ -280,12 +304,20 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { data, loading, error } = useFetch('/analytics/dashboard');
   return (
-    <div className="container">
-      <div className="page-head">
+    <div className="container dashboard-page">
+      <div className="page-head dashboard-heading">
         <div>
-          <h1>{greet()}, {user.name.split(' ')[0]} 👋</h1>
-          <div className="sub">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · signed in as <b>{ROLE_LABEL[user.role]}</b></div>
+          <div className="eyebrow">PROJECTHUB / YOUR WORKSPACE</div>
+          <h1>{greet()}, {user.name.split(' ')[0]}</h1>
+          <div className="sub">
+            <time dateTime={new Date().toISOString()}>{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</time>
+            <span aria-hidden="true">·</span>
+            <b>{ROLE_LABEL[user.role]}</b>
+            <span aria-hidden="true">·</span>
+            <span>{user.role === 'team_lead' || user.role === 'member' ? 'Make today count with your team.' : 'Here is what needs your attention today.'}</span>
+          </div>
         </div>
+        <span className="dashboard-dot-mark" aria-hidden="true" />
       </div>
       <ErrorBox error={error} />
       {loading || !data ? <Spinner /> : data.kind === 'student' ? <StudentDash d={data} user={user} /> : data.kind === 'guide' ? <GuideDash d={data} /> : <AdminDash d={data} />}

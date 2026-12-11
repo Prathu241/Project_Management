@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { StarIcon } from '@primer/octicons-react';
+import { FlameIcon, StarIcon } from '@primer/octicons-react';
 import { useFetch } from '../lib/useFetch';
 import { useAuth } from '../lib/auth';
 import { Spinner, Avatar, Blank, Label } from '../components/ui';
@@ -24,12 +24,12 @@ export default function HallOfFame() {
         <>
           <div className="grid grid-3 mb-3" style={{ alignItems: 'end' }}>
             {[podium[1], podium[0], podium[2]].map((r) => r && (
-              <div key={r.user._id} className="card center col" style={{ alignItems: 'center', background: ['var(--yellow)', '#d9d9d9', 'var(--orange)'][r.rank - 1], color: '#000', paddingTop: r.rank === 1 ? 34 : 18 }}>
-                <span style={{ fontSize: 40 }}>{['👑', '🥈', '🥉'][r.rank - 1]}</span>
+              <div key={r.user._id} className="card center col" style={{ alignItems: 'center', background: ['var(--accent-muted)', 'var(--bg-subtle)', 'var(--bg-subtle)'][r.rank - 1], color: 'var(--fg)', paddingTop: r.rank === 1 ? 34 : 18 }}>
+                <span className={`rank r${r.rank}`}>{r.rank}</span>
                 <Avatar user={r.user} size={r.rank === 1 ? 72 : 56} />
-                <Link to={`/u/${r.user.username}`} className="bold" style={{ color: '#000', fontSize: 17 }}>{r.user.name}</Link>
+                <Link to={`/u/${r.user.username}`} className="bold" style={{ color: 'var(--fg)', fontSize: 17 }}>{r.user.name}</Link>
                 <LevelChip level={r.level} title={r.title} />
-                <div style={{ font: "400 30px 'Archivo Black'" }}>{r.xp.toLocaleString()} XP</div>
+                <div style={{ font: "400 24px 'Space Mono'" }}>{r.xp.toLocaleString()} XP</div>
                 <div style={{ fontSize: 20 }}>{r.badges.join(' ')}</div>
               </div>
             ))}
@@ -44,7 +44,7 @@ export default function HallOfFame() {
                     <td><div className="row"><Avatar user={r.user} size={28} /><div><Link to={`/u/${r.user.username}`} className="bold">{r.user.name}</Link> {r.user._id === user._id && <Label color="blue">you</Label>}<div className="small muted">{r.user.team?.name || 'No team'}</div></div></div></td>
                     <td><span className="Label yellow">LV {r.level}</span> <span className="small">{r.title}</span></td>
                     <td><b>{r.xp.toLocaleString()}</b></td>
-                    <td className="hide-mobile">{r.streak} 🔥</td>
+                    <td className="hide-mobile"><span className="row"><span>{r.streak}</span><FlameIcon size={12} /></span></td>
                     <td className="hide-mobile">{r.kudos}</td>
                     <td className="hide-mobile">{r.focusHours}h</td>
                     <td style={{ fontSize: 17 }}>{r.badges.join(' ') || <span className="small muted">—</span>}</td>

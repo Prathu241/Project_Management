@@ -20,9 +20,9 @@ export default function Burndown({ teamId, days = 30 }) {
           <YAxis allowDecimals={false} stroke="var(--fg)" fontSize={11} />
           <Tooltip {...tip} />
           <Legend wrapperStyle={{ fontSize: 12, fontWeight: 700 }} />
-          <Line type="stepAfter" dataKey="open" name="Open tasks" stroke="#ff3d3d" strokeWidth={4} dot={false} />
+          <Line type="stepAfter" dataKey="open" name="Open tasks" stroke="var(--cyan)" strokeWidth={3} dot={false} />
           <Line type="monotone" dataKey="ideal" name="Ideal" stroke="var(--fg)" strokeDasharray="6 4" strokeWidth={2} dot={false} />
-          <Line type="stepAfter" dataKey="done" name="Done" stroke="#00c853" strokeWidth={4} dot={false} />
+          <Line type="stepAfter" dataKey="done" name="Done" stroke="var(--accent)" strokeWidth={3} dot={false} />
         </LineChart>
       </ResponsiveContainer>
     </>

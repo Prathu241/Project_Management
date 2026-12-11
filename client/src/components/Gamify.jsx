@@ -15,9 +15,14 @@ export function LevelChip({ level, title }) {
 export function XpBar({ g }) {
   const pct = g.progress;
   return (
-    <div className="xp-bar" title={`${g.xp - g.base} / ${g.next - g.base} XP to next level`}>
-      <span style={{ width: `${pct}%` }} />
-      <b>{g.xp.toLocaleString()} XP · {g.next - g.xp} TO LV {g.level + 1}</b>
+    <div className="xp-bar-wrap" title={`${g.xp - g.base} / ${g.next - g.base} XP to next level`}>
+      <div className="xp-bar" role="progressbar" aria-label="Level progress" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      <div className="xp-bar-meta">
+        <b>{g.xp.toLocaleString()} XP</b>
+        <span>{g.next - g.xp} XP to level {g.level + 1}</span>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ClockIcon, XIcon } from '@primer/octicons-react';
 import { api, errMsg } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
@@ -53,7 +54,7 @@ export default function FocusTimer() {
     try {
       await api.post('/focus', { minutes: mins, task: run?.task || undefined });
       confetti();
-      toast(`🧠 ${mins}-minute focus session logged. +XP!`);
+      toast(`${mins}-minute focus session logged. +XP!`);
       if (open) api.get('/focus/me').then((r) => setStats(r.data));
     } catch (e) { toast(errMsg(e), 'error'); }
   };
@@ -67,7 +68,7 @@ export default function FocusTimer() {
     <div className="focus-fab no-print">
       {open && (
         <div className="focus-panel">
-          <div className="modal-head"><h3>Focus mode</h3><button className="btn btn-invisible btn-sm" onClick={() => setOpen(false)}>✕</button></div>
+          <div className="modal-head"><h3>Focus mode</h3><button className="btn btn-invisible btn-sm" onClick={() => setOpen(false)} aria-label="Close focus timer"><XIcon /></button></div>
           <div className="clock">{fmt(left)}</div>
           <div style={{ padding: '0 16px' }}><div className="xp-bar" style={{ height: 14 }}><span style={{ width: `${pct * 100}%` }} /></div></div>
           <div className="box-body col">
@@ -78,12 +79,12 @@ export default function FocusTimer() {
                   <option value="">No specific task</option>
                   {tasks.map((t) => <option key={t._id} value={t._id}>#{t.number} {t.title}</option>)}
                 </select>
-                <button className="btn btn-primary btn-block" onClick={start}>▶ Start focus</button>
+                <button className="btn btn-primary btn-block" onClick={start}>Start focus</button>
               </>
             ) : (
               <>
                 <div className="small center bold">{run.task ? `On ${tasks.find((t) => t._id === run.task)?.title || 'a task'}` : 'Deep work in progress'} — notifications can wait.</div>
-                <button className="btn btn-danger btn-block" onClick={endEarly}>■ End session</button>
+                <button className="btn btn-danger btn-block" onClick={endEarly}>End session</button>
               </>
             )}
             {stats && (
@@ -98,7 +99,7 @@ export default function FocusTimer() {
           </div>
         </div>
       )}
-      <button className={`launch ${run ? 'running' : ''}`} title="Focus timer" onClick={() => setOpen((o) => !o)}>{run ? fmt(left) : '⏱'}</button>
+      <button className={`launch ${run ? 'running' : ''}`} title="Focus timer" aria-label="Focus timer" onClick={() => setOpen((o) => !o)}>{run ? fmt(left) : <ClockIcon />}</button>
     </div>
   );
 }

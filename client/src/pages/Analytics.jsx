@@ -35,7 +35,7 @@ export default function Analytics() {
         <Box title="Daily work updates (14 days)"><UpdatesChart data={d.updatesPerDay} height={220} /></Box>
         <Box title="Average team health factors">
           <ResponsiveContainer width="100%" height={220}>
-            <RadarChart data={radar}><PolarGrid stroke="var(--border)" /><PolarAngleAxis dataKey="k" stroke="var(--fg-muted)" fontSize={12} /><Radar dataKey="v" stroke="#ff6ac1" fill="#ff6ac1" fillOpacity={0.35} /><Tooltip {...tip} /></RadarChart>
+            <RadarChart data={radar}><PolarGrid stroke="var(--border)" /><PolarAngleAxis dataKey="k" stroke="var(--fg-muted)" fontSize={12} /><Radar dataKey="v" stroke="var(--accent)" fill="var(--cyan)" fillOpacity={0.35} /><Tooltip {...tip} /></RadarChart>
           </ResponsiveContainer>
         </Box>
       </div>
@@ -44,10 +44,10 @@ export default function Analytics() {
           <ResponsiveContainer width="100%" height={200}><PieChart><Pie data={roles} dataKey="value" nameKey="name" outerRadius={70} innerRadius={40}>{roles.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i]} />)}</Pie><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart></ResponsiveContainer>
         </Box>
         <Box title="Teams by status">
-          <ResponsiveContainer width="100%" height={200}><BarChart data={statuses}><XAxis dataKey="name" stroke="var(--fg-subtle)" fontSize={11} /><YAxis allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} /><Tooltip {...tip} /><Bar dataKey="value" stroke="#000" strokeWidth={2}>{statuses.map((s, i) => <Cell key={i} fill={{ approved: '#00e676', pending: '#ffe600', rejected: '#ff3d3d', completed: '#ff6ac1' }[s.name]} />)}</Bar></BarChart></ResponsiveContainer>
+          <ResponsiveContainer width="100%" height={200}><BarChart data={statuses}><XAxis dataKey="name" stroke="var(--fg-subtle)" fontSize={11} /><YAxis allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} /><Tooltip {...tip} /><Bar dataKey="value" stroke="var(--border)" strokeWidth={2}>{statuses.map((s, i) => <Cell key={i} fill={{ approved: 'var(--success-emph)', pending: 'var(--cyan)', rejected: 'var(--danger-emph)', completed: 'var(--accent)' }[s.name]} />)}</Bar></BarChart></ResponsiveContainer>
         </Box>
         <Box title="Health of approved teams">
-          <ResponsiveContainer width="100%" height={200}><PieChart><Pie data={healthBuckets} dataKey="value" nameKey="name" outerRadius={70} innerRadius={40}>{['#00e676', '#ffe600', '#ff3d3d'].map((c) => <Cell key={c} fill={c} />)}</Pie><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart></ResponsiveContainer>
+          <ResponsiveContainer width="100%" height={200}><PieChart><Pie data={healthBuckets} dataKey="value" nameKey="name" outerRadius={70} innerRadius={40}>{['var(--success-emph)', 'var(--cyan)', 'var(--danger-emph)'].map((c) => <Cell key={c} fill={c} />)}</Pie><Tooltip {...tip} /><Legend wrapperStyle={{ fontSize: 12 }} /></PieChart></ResponsiveContainer>
         </Box>
       </div>
       <div className="grid grid-2 mb-3">
@@ -55,13 +55,13 @@ export default function Analytics() {
           <ResponsiveContainer width="100%" height={Math.max(160, guides.length * 36)}>
             <BarChart data={guides.map((g) => ({ name: g.name, teams: g.teamCount, capacity: g.maxTeams }))} layout="vertical" margin={{ left: 20 }}>
               <XAxis type="number" allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} /><YAxis type="category" dataKey="name" width={130} stroke="var(--fg-subtle)" fontSize={11} /><Tooltip {...tip} />
-              <Bar dataKey="capacity" fill="var(--bg-muted)" stroke="#000" strokeWidth={2} /><Bar dataKey="teams" fill="#4d6bff" stroke="#000" strokeWidth={2} />
+              <Bar dataKey="capacity" fill="var(--bg-muted)" stroke="var(--border)" strokeWidth={2} /><Bar dataKey="teams" fill="var(--accent)" stroke="var(--border)" strokeWidth={2} />
             </BarChart>
           </ResponsiveContainer>
         </Box>
         <Box title="Teams by domain">
           <ResponsiveContainer width="100%" height={Math.max(160, d.domains.length * 32)}>
-            <BarChart data={d.domains} layout="vertical" margin={{ left: 20 }}><XAxis type="number" allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} /><YAxis type="category" dataKey="domain" width={130} stroke="var(--fg-subtle)" fontSize={11} /><Tooltip {...tip} /><Bar dataKey="teams" stroke="#000" strokeWidth={2}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar></BarChart>
+            <BarChart data={d.domains} layout="vertical" margin={{ left: 20 }}><XAxis type="number" allowDecimals={false} stroke="var(--fg-subtle)" fontSize={11} /><YAxis type="category" dataKey="domain" width={130} stroke="var(--fg-subtle)" fontSize={11} /><Tooltip {...tip} /><Bar dataKey="teams" stroke="var(--border)" strokeWidth={2}>{d.domains.map((_, i) => <Cell key={i} fill={DOMAIN_COLORS[i % DOMAIN_COLORS.length]} />)}</Bar></BarChart>
           </ResponsiveContainer>
         </Box>
       </div>

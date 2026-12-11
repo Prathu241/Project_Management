@@ -17,7 +17,7 @@ export default function SystemSettings() {
     <div className="container-sm">
       <div className="page-head"><div><h1><GearIcon size={24} /> System settings</h1><div className="sub">Platform-wide configuration. Super admin only.</div></div></div>
       <Field label="Platform name"><input value={f.siteName} onChange={(e) => setF({ ...f, siteName: e.target.value })} /></Field>
-      <Field label="Site-wide banner" hint="Shown at the top of every page. Leave empty to hide."><input value={f.banner} onChange={(e) => setF({ ...f, banner: e.target.value })} placeholder="🎉 Final demos on Friday!" /></Field>
+      <Field label="Site-wide banner" hint="Shown at the top of every page. Leave empty to hide."><input value={f.banner} onChange={(e) => setF({ ...f, banner: e.target.value })} placeholder="Final demos on Friday!" /></Field>
       <div className="box mb-3">
         <div className="box-header"><h4>Registration</h4></div>
         <div className="box-body">

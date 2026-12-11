@@ -9,8 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/archivo-black": "^5.3.1",
-    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/inter": "^5.2.8",
     "@fontsource/space-mono": "^5.3.1",
     "@primer/octicons-react": "^19.43.1",
     "axios": "^1.22.0",

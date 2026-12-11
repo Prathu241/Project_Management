@@ -61,7 +61,7 @@ export default function Chat({ team }) {
     <div className="layout-side" style={{ gridTemplateColumns: 'minmax(0,1fr) 260px' }}>
       <div className="chat">
         <div className="chat-scroll" ref={scroller}>
-          {!msgs ? <Spinner /> : !msgs.length ? <Blank icon={CommentDiscussionIcon} title="Say hi 👋">Team chat is live. Messages appear instantly for everyone on the team. Use @username to ping someone.</Blank> : msgs.map((m) => {
+          {!msgs ? <Spinner /> : !msgs.length ? <Blank icon={CommentDiscussionIcon} title="Start a conversation">Team chat is live. Messages appear instantly for everyone on the team. Use @username to ping someone.</Blank> : msgs.map((m) => {
             const me = m.user?._id === user._id;
             const staff = ['guide', 'admin', 'super_admin'].includes(m.user?.role);
             return (

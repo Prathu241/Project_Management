@@ -1,5 +1,5 @@
-// Tiny dependency-free confetti: chunky brutalist squares with black outlines.
-const COLORS = ['#ffe600', '#ff6ac1', '#00e5ff', '#00e676', '#b388ff', '#ff8a00', '#4d6bff'];
+// Tiny dependency-free confetti in the app's teal and grayscale palette.
+const COLORS = ['#7FE7D6', '#A8F0E4', '#EDEDED', '#8B8B8B'];
 
 export function confetti({ count = 140, duration = 2600 } = {}) {
   if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -31,7 +31,7 @@ export function confetti({ count = 140, duration = 2600 } = {}) {
       ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.7) / 0.3);
       ctx.translate(p.x, p.y); ctx.rotate(p.r);
       ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
-      ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeRect(-p.s / 2, -p.s / 2, p.s, p.s);
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0B0B0B'; ctx.strokeRect(-p.s / 2, -p.s / 2, p.s, p.s);
       ctx.restore();
     }
     if (k < 1) requestAnimationFrame(frame); else c.remove();

@@ -49,7 +49,7 @@ export default function Updates() {
                 <li>Lead with the outcome, not the activity.</li>
                 <li>Link PRs, commits, docs or demo videos.</li>
                 <li>Flag <b>blockers</b> early — your guide is notified instantly.</li>
-                <li>Post daily to grow your 🔥 streak and team health.</li>
+                <li>Post daily to keep your streak going and help your team stay on track.</li>
               </ul>
             </div>
           </div>

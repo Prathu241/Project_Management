@@ -31,7 +31,7 @@ export default function Leaderboard() {
         <>
           <div className="grid grid-3 mb-3">
             {[top[1], top[0], top[2]].map((r) => r && (
-              <div key={r.team._id} className="card center col" style={{ alignItems: 'center', transform: r.rank === 1 ? 'translateY(-8px)' : undefined, background: r.rank === 1 ? 'var(--yellow)' : undefined, color: r.rank === 1 ? '#000' : undefined }}>
+              <div key={r.team._id} className="card center col" style={{ alignItems: 'center', background: r.rank === 1 ? 'var(--accent-muted)' : undefined, color: 'var(--fg)' }}>
                 <span className={`rank r${r.rank}`} style={{ width: 44, height: 44, fontSize: 18 }}>{r.rank}</span>
                 <Link to={`/teams/${r.team.slug}`} className="bold" style={{ fontSize: 16 }}>{r.team.name}</Link>
                 <div className="small muted truncate" style={{ maxWidth: '100%' }}>{r.team.project}</div>

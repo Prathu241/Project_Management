@@ -99,7 +99,7 @@ Press `Ctrl + C` to stop.
 | Team Lead | `lead1` / `lead2` / `lead3` | `Lead@123` |
 | Member | `member1` … `member7` | `Member@123` |
 
-The login page also has one-click demo buttons.
+Demo credentials are available after running `npm run seed`; enter them in the regular sign-in form.
 
 ### Common problems
 

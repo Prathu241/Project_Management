@@ -4,8 +4,7 @@ import { api, errMsg } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useToast } from '../lib/toast';
 import { Field, ChipInput, Avatar } from '../components/ui';
-
-const COLORS = ['#ffe600', '#ff6ac1', '#00e5ff', '#00e676', '#b388ff', '#ff8a00', '#4d6bff', '#ff3d3d'];
+import { AVATAR_COLORS } from '../lib/utils';
 
 export default function Settings() {
   const { user, setUser } = useAuth();
@@ -47,7 +46,7 @@ export default function Settings() {
         <div>
           <h4>Avatar</h4>
           <Avatar user={{ ...user, ...f }} size={180} />
-          <div className="row wrap mt-2">{COLORS.map((c) => <button key={c} onClick={() => setF({ ...f, avatarColor: c })} style={{ width: 24, height: 24, borderRadius: '50%', background: c, border: f.avatarColor === c ? '2px solid var(--fg)' : '2px solid transparent', cursor: 'pointer' }} aria-label={c} />)}</div>
+          <div className="row wrap mt-2">{AVATAR_COLORS.map((c) => <button key={c} onClick={() => setF({ ...f, avatarColor: c })} style={{ width: 24, height: 24, borderRadius: '50%', background: c, border: f.avatarColor === c ? '2px solid var(--fg)' : '2px solid transparent', cursor: 'pointer' }} aria-label={c} />)}</div>
         </div>
       </div>
     </div>

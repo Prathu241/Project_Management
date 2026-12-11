@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { PeopleIcon, MailIcon, MarkGithubIcon, LinkIcon, OrganizationIcon, FlameIcon, CheckCircleIcon, IssueOpenedIcon, PulseIcon, CalendarIcon } from '@primer/octicons-react';
+import { PeopleIcon, MailIcon, MarkGithubIcon, LinkIcon, OrganizationIcon, FlameIcon, CheckCircleIcon, IssueOpenedIcon, PulseIcon, CalendarIcon, HeartIcon } from '@primer/octicons-react';
 import { useFetch } from '../lib/useFetch';
 import { useAuth } from '../lib/auth';
 import { Spinner, ErrorBox, Avatar, RoleLabel, StatusLabel } from '../components/ui';
@@ -27,7 +27,7 @@ export default function Profile() {
           <div className="muted" style={{ fontSize: 20, fontWeight: 300 }}>{u.username}</div>
           <div className="mt-2"><RoleLabel role={u.role} /></div>
           {u.bio && <p className="mt-2">{u.bio}</p>}
-          {me._id === u._id ? <Link to="/settings" className="btn btn-block mt-2">Edit profile</Link> : <button className="btn btn-primary btn-block mt-2" onClick={() => setKudos(true)}>💛 Give kudos</button>}
+          {me._id === u._id ? <Link to="/settings" className="btn btn-block mt-2">Edit profile</Link> : <button className="btn btn-primary btn-block mt-2" onClick={() => setKudos(true)}><HeartIcon /> Give kudos</button>}
           <div className="col small mt-3" style={{ gap: 6 }}>
             {u.department && <span className="row"><OrganizationIcon /> {u.department}</span>}
             {u.team && <span className="row"><PeopleIcon /> <Link to={`/teams/${u.team.slug}`}>{u.team.name}</Link> <StatusLabel map={TEAM_STATUS} value={u.team.status} /></span>}

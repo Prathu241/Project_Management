@@ -1,5 +1,6 @@
 export const ROLE_LABEL = { super_admin: 'Super Admin', admin: 'Admin', guide: 'Guide', team_lead: 'Team Lead', member: 'Member' };
 export const ROLE_COLOR = { super_admin: 'pink', admin: 'red', guide: 'purple', team_lead: 'blue', member: 'green' };
+export const AVATAR_COLORS = ['#7FE7D6', '#EDEDED', '#A8F0E4', '#D5FFF6'];
 export const isAdmin = (u) => u && ['admin', 'super_admin'].includes(u.role);
 export const isStudent = (u) => u && ['team_lead', 'member'].includes(u.role);
 
@@ -39,6 +40,5 @@ export const TASK_COLS = [
 ];
 export const MOODS = { great: '🚀', good: '🙂', okay: '😐', stuck: '🧱' };
 export const HEALTH = { healthy: { label: 'Healthy', color: 'var(--success)' }, at_risk: { label: 'At risk', color: 'var(--attention)' }, critical: { label: 'Critical', color: 'var(--danger)' } };
-export const DOMAIN_COLORS = ['#ffe600', '#ff6ac1', '#00e5ff', '#00e676', '#b388ff', '#ff8a00', '#4d6bff', '#ff3d3d', '#c6ff00', '#ffab91', '#80d8ff', '#ea80fc', '#bdbdbd'];
-export const BRUTAL = { yellow: '#ffe600', pink: '#ff6ac1', cyan: '#00e5ff', green: '#00e676', purple: '#b388ff', orange: '#ff8a00', blue: '#4d6bff', red: '#ff3d3d' };
+export const DOMAIN_COLORS = ['var(--accent)', 'var(--accent-emph)', 'var(--fg-muted)', 'var(--fg-subtle)', 'var(--success)', 'var(--accent)'];
 export const label = (s = '') => s.replace(/_/g, ' ');

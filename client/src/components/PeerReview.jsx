@@ -68,7 +68,7 @@ export function PeerSummary({ teamId }) {
   const { data, loading, error } = useFetch(`/peer-reviews/team/${teamId}`);
   if (loading) return <Spinner />;
   if (error || !data) return null;
-  const color = (v) => (v == null ? 'var(--bg-muted)' : v >= 4 ? 'var(--green)' : v >= 3 ? 'var(--yellow)' : 'var(--red)');
+  const color = (v) => (v == null ? 'var(--bg-muted)' : v >= 4 ? 'var(--success-muted)' : v >= 3 ? 'var(--attention-muted)' : 'var(--danger-muted)');
   return (
     <div className="box mt-3">
       <div className="box-header"><h4>360° peer feedback (anonymous)</h4><span className="Label">{data.submitted}/{data.expected} reviews in</span></div>
@@ -80,7 +80,7 @@ export function PeerSummary({ teamId }) {
               <tr key={s.member._id}>
                 <td><div className="row"><Avatar user={s.member} size={24} /><b>{s.member.name}</b></div>
                   {s.comments.length > 0 && <div className="small muted mt-1">“{s.comments.slice(0, 2).join('” · “')}”</div>}</td>
-                {data.criteria.map((c) => <td key={c}><span className="Label" style={{ background: color(s.avg[c]), color: '#000' }}>{s.avg[c] ?? '—'}</span></td>)}
+                {data.criteria.map((c) => <td key={c}><span className="Label" style={{ background: color(s.avg[c]), color: 'var(--fg)' }}>{s.avg[c] ?? '—'}</span></td>)}
                 <td><b style={{ fontSize: 18 }}>{s.overall ?? '—'}</b></td>
                 <td>{s.count}</td>
               </tr>

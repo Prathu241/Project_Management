@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  BookIcon, ProjectIcon, PulseIcon, StackIcon, CalendarIcon, PeopleIcon, CommentDiscussionIcon, HistoryIcon, GearIcon,
+  BookIcon, ProjectIcon, PulseIcon, StackIcon, CalendarIcon, PeopleIcon, CommentDiscussionIcon, HistoryIcon, GearIcon, FlameIcon,
   LinkExternalIcon, MarkGithubIcon, LightBulbIcon, PersonIcon, CopyIcon, SyncIcon, LockIcon, UnlockIcon, PlusIcon, TrashIcon,
 } from '@primer/octicons-react';
 import { api, errMsg } from '../../lib/api';
@@ -36,7 +36,7 @@ function Overview({ team }) {
           <div className="box-body">{team.project?.readme ? <Markdown>{team.project.readme}</Markdown> : <Blank>No README yet. {['lead', 'admin'].includes(team.myRole) && <Link to={`/teams/${team.slug}/settings`}>Add one</Link>}</Blank>}</div>
         </div>
         <div className="box"><div className="box-header"><h4>Team contributions</h4></div><div className="box-body"><Heatmap data={heat} /></div></div>
-        <div className="box"><div className="box-header"><h4>🔥 Burndown (30 days)</h4></div><div className="box-body"><Burndown teamId={team._id} /></div></div>
+        <div className="box"><div className="box-header"><h4 className="row"><FlameIcon size={15} /> Burndown (30 days)</h4></div><div className="box-body"><Burndown teamId={team._id} /></div></div>
         <KudosWall params={{ team: team._id }} title="Team kudos" limit={6} />
       </div>
       <div className="col gap-3">
@@ -225,7 +225,7 @@ export default function TeamPage() {
           <StatusLabel map={TEAM_STATUS} value={team.status} />
         </h2>
         <div className="row wrap">
-          {['approved', 'completed'].includes(team.status) && <Link className="btn btn-sm" to={`/certificate/${team.slug}`}>🎓 Certificate</Link>}
+          {['approved', 'completed'].includes(team.status) && <Link className="btn btn-sm" to={`/certificate/${team.slug}`}>Certificate</Link>}
           {team.guide ? <span className="row small muted"><PersonIcon /> Guide <Link to={`/u/${team.guide.username}`}>{team.guide.name}</Link></span> : <span className="Label yellow">No guide yet</span>}
           {isAdmin(user) && <>
             {team.status !== 'approved' && <button className="btn btn-sm btn-primary" onClick={() => setModal({ k: 'status', status: 'approved' })}>Approve</button>}
