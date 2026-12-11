@@ -1,6 +1,36 @@
 import axios from 'axios';
+import { demoMode, demoResponse } from './demo';
 
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
+function demoAdapter(config) {
+  const response = (data, status) => ({
+    data,
+    status,
+    statusText: status === 200 ? 'OK' : 'Forbidden',
+    headers: {},
+    config,
+    request: null,
+  });
+
+  if (config.method !== 'get' || config.responseType === 'blob') {
+    const denied = response({ message: 'This public demo is read-only; changes are not saved.' }, 403);
+    return Promise.reject(new axios.AxiosError(denied.data.message, 'ERR_BAD_REQUEST', config, null, denied));
+  }
+
+  const url = new URL(config.url, window.location.origin);
+  if (config.baseURL) {
+    const basePath = new URL(config.baseURL, window.location.origin).pathname.replace(/\/$/, '');
+    if (basePath && url.pathname !== basePath && !url.pathname.startsWith(`${basePath}/`)) {
+      url.pathname = `${basePath}${url.pathname}`;
+    }
+  }
+
+  return Promise.resolve(response(demoResponse(url.pathname), 200));
+}
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  ...(demoMode ? { adapter: demoAdapter } : {}),
+});
 
 api.interceptors.request.use((cfg) => {
   const t = localStorage.getItem('ph_token');

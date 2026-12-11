@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { BellIcon, SearchIcon, PlusIcon, ThreeBarsIcon, SunIcon, MoonIcon, SignOutIcon, PersonIcon, GearIcon, TriangleDownIcon } from '@primer/octicons-react';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
+import { demoMode } from '../lib/demo';
 import { getSocket, closeSocket } from '../lib/socket';
 import { applyTheme, getTheme } from '../lib/theme';
 import { useToast } from '../lib/toast';
@@ -140,6 +141,7 @@ export default function Layout() {
           <button className="item" onClick={logout}><SignOutIcon /> Sign out</button>
         </Dropdown>
       </header>
+      {demoMode && <div className="flash info" role="status" style={{ margin: 0, borderLeft: 0, borderRight: 0 }}>Demo preview · read-only · changes are not saved</div>}
       <div className="body">
         <aside id="primary-navigation" className={`sidebar ${side ? 'open' : ''}`} aria-label="Primary navigation">
           {navFor(user, config).map((s, i) => (

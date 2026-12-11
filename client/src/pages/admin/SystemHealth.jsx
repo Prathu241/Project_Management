@@ -1,6 +1,7 @@
 import { ServerIcon, DatabaseIcon, CpuIcon, ClockIcon } from '@primer/octicons-react';
 import { useFetch } from '../../lib/useFetch';
 import { Spinner } from '../../components/ui';
+import { demoMode } from '../../lib/demo';
 
 export default function SystemHealth() {
   const { data, loading, reload } = useFetch('/admin/system');
@@ -16,7 +17,7 @@ export default function SystemHealth() {
         <div className="stat"><div className="k"><DatabaseIcon /> Data size</div><div className="v">{data.db.dataSizeMB} MB</div></div>
       </div>
       <div className="box">
-        <div className="box-header"><h4 className="row"><DatabaseIcon /> MongoDB · {data.db.name} @ {data.db.host}</h4><span className="Label green">connected</span></div>
+        <div className="box-header"><h4 className="row"><DatabaseIcon /> MongoDB · {data.db.name} @ {data.db.host}</h4><span className={`Label ${demoMode ? '' : 'green'}`}>{demoMode ? 'preview only' : 'connected'}</span></div>
         <table className="table"><thead><tr><th>Collection</th><th>Documents</th></tr></thead>
           <tbody>{data.db.collections.map((c) => <tr key={c.name}><td className="mono">{c.name}</td><td>{c.count}</td></tr>)}</tbody></table>
       </div>

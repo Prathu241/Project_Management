@@ -98,6 +98,9 @@ New members can join a team with the invite code shown at **Team → Members** (
 
 The server also serves the built React app, so it deploys as **one web service plus one MongoDB**.
 
+### Frontend-only demo on Vercel (no database)
+To preview the role-based UI without deploying the API or seeding MongoDB, import this repository into Vercel with **Root Directory** `client`, **Build Command** `npm run build`, and **Output Directory** `dist`. Set the environment variable `VITE_DEMO_MODE` to `true`, then deploy. The login page provides demo accounts for each role; all use the displayed password `demo123`. This is a read-only UI preview with empty/sample data, not a production login system.
+
 ### Option A: Render / Railway + MongoDB Atlas (free tiers)
 1. Create a free cluster on **MongoDB Atlas**. Add a database user, allow network access `0.0.0.0/0`, and copy the connection string (`mongodb+srv://…/projecthub`).
 2. Push this folder to GitHub and create a **Web Service** on Render (or Railway) from it:
